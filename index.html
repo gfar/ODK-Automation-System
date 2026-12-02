@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ODK AutoFill — SF Events Nigeria</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+:root{--bg:#0e0f14;--sur:#161822;--sur2:#1e2030;--bdr:#2a2d40;--acc:#00e5a0;--acc2:#ff6b35;--txt:#e8eaf0;--mut:#6b7094;--dan:#ff4d6d;--wrn:#ffd166;--ok:#06d6a0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;}
+header{background:linear-gradient(135deg,#0e0f14,#161d2f);border-bottom:1px solid var(--bdr);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--acc),#00b4d8);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo h1{font-size:15px;font-weight:800;}
+.logo span{color:var(--acc);}
+.badge{font-family:'Space Mono',monospace;font-size:10px;background:var(--sur2);border:1px solid var(--bdr);color:var(--mut);padding:3px 9px;border-radius:20px;}
+.badge.g{color:var(--acc);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:5px;box-shadow:0 0 5px var(--ok);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.wrap{display:grid;grid-template-columns:272px 1fr;min-height:calc(100vh - 61px);}
+.side{background:var(--sur);border-right:1px solid var(--bdr);padding:18px 14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+.stit{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--mut);text-transform:uppercase;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--bdr);}
+.srv{background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;padding:11px;}
+.srv .row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;}
+.srv .row:last-child{margin-bottom:0;}
+.srv .sl{color:var(--mut);font-family:'Space Mono',monospace;}
+.srv .sv{color:var(--acc);font-family:'Space Mono',monospace;text-align:right;word-break:break-all;max-width:155px;}
+.steps{display:flex;flex-direction:column;gap:3px;}
+.sb{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;border:none;background:transparent;color:var(--mut);font-family:'Syne',sans-serif;font-size:12px;font-weight:600;text-align:left;transition:.2s;width:100%;}
+.sb:hover{background:var(--sur2);color:var(--txt);}
+.sb.active{background:rgba(0,229,160,.1);color:var(--acc);border-left:2px solid var(--acc);}
+.sb.done{color:var(--ok);}
+.sn{width:20px;height:20px;border-radius:50%;background:var(--sur2);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'Space Mono',monospace;flex-shrink:0;}
+.sb.active .sn{background:var(--acc);color:#000;border-color:var(--acc);}
+.sb.done .sn{background:var(--ok);color:#000;border-color:var(--ok);}
+.logbox{background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;padding:9px;font-family:'Space Mono',monospace;font-size:10px;color:var(--mut);height:170px;overflow-y:auto;flex-shrink:0;}
+.lok{color:var(--ok)}.lerr{color:var(--dan)}.linf{color:#00b4d8}.lwrn{color:var(--wrn)}
+.main{padding:24px 32px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;}
+.pg{display:none;flex-direction:column;gap:18px;}
+.pg.active{display:flex;}
+.ph h2{font-size:20px;font-weight:800;letter-spacing:-.8px;margin-bottom:3px;}
+.ph p{color:var(--mut);font-size:12px;line-height:1.5;}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:18px;}
+.card h3{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--bdr);}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg .full{grid-column:1/-1;}
+.fg .third{grid-column:span 1;}
+.fgrp{display:flex;flex-direction:column;gap:4px;}
+label{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.3px;}
+label .r{color:var(--acc2);}
+input,textarea{background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;padding:8px 11px;color:var(--txt);font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%;}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,229,160,.07);}
+input::placeholder{color:var(--mut);}
+select{appearance:auto;-webkit-appearance:auto;background:#ffffff;border:1px solid var(--bdr);border-radius:7px;padding:8px 11px;color:#111111;font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%;cursor:pointer;}
+select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,229,160,.12);}
+select option{background:#ffffff !important;color:#111111 !important;font-size:13px;}
+select[multiple]{min-height:100px;padding:4px;}
+.ms-wrap{border:1px solid var(--bdr);border-radius:7px;background:var(--sur2);padding:6px 8px;min-height:42px;}
+.ms-wrap:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,229,160,.07);}
+.ms-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px;min-height:0;}
+.ms-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(0,229,160,.15);border:1px solid rgba(0,229,160,.4);color:var(--acc);border-radius:20px;padding:2px 9px 2px 9px;font-size:11px;font-weight:700;cursor:pointer;user-select:none;}
+.ms-pill:hover{background:rgba(255,77,109,.15);border-color:rgba(255,77,109,.4);color:var(--dan);}
+.ms-pill::after{content:'✕';margin-left:3px;font-size:9px;}
+.ms-placeholder{font-size:12px;color:var(--mut);padding:2px 3px;}
+.ms-dropdown{display:none;position:absolute;z-index:200;background:#fff;border:1px solid var(--bdr);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);min-width:100%;max-height:220px;overflow-y:auto;margin-top:2px;}
+.ms-dropdown.open{display:block;}
+.ms-opt{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;color:#111;cursor:pointer;user-select:none;}
+.ms-opt:hover{background:rgba(0,229,160,.12);}
+.ms-opt.sel{background:rgba(0,229,160,.08);font-weight:700;}
+.ms-opt input[type=checkbox]{accent-color:var(--acc);width:14px;height:14px;flex-shrink:0;}
+.ms-container{position:relative;}
+.ppc{background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;padding:14px;margin-bottom:9px;}
+.pphead{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.ppnum{font-family:'Space Mono',monospace;font-size:10px;color:var(--acc);background:rgba(0,229,160,.1);padding:2px 7px;border-radius:4px;}
+.rmbtn{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.3);color:var(--dan);border-radius:5px;padding:3px 9px;cursor:pointer;font-size:11px;font-family:'Syne',sans-serif;font-weight:700;}
+.rmbtn:hover{background:rgba(255,77,109,.2);}
+.addbtn{border:2px dashed var(--bdr);background:transparent;color:var(--mut);border-radius:9px;padding:11px;width:100%;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;transition:.2s;margin-bottom:6px;display:block;}
+.addbtn:hover{border-color:var(--acc);color:var(--acc);background:rgba(0,229,160,.04);}
+.btn{padding:9px 20px;border-radius:7px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+.btnp{background:var(--acc);color:#000;}
+.btnp:hover{background:#00ffb3;transform:translateY(-1px);}
+.btnp:disabled{background:var(--bdr);color:var(--mut);cursor:not-allowed;transform:none;}
+.btns{background:var(--sur2);border:1px solid var(--bdr);color:var(--txt);}
+.btns:hover{border-color:var(--acc);color:var(--acc);}
+.btnd{background:rgba(255,77,109,.15);border:1px solid rgba(255,77,109,.3);color:var(--dan);}
+.acts{display:flex;justify-content:space-between;align-items:center;padding-top:6px;}
+.xmlpre{background:#0a0c14;border:1px solid var(--bdr);border-radius:8px;padding:14px;font-family:'Space Mono',monospace;font-size:11px;color:#a8b2c8;white-space:pre-wrap;max-height:360px;overflow-y:auto;line-height:1.7;}
+.res{border-radius:11px;padding:22px;text-align:center;display:none;}
+.res.ok{background:rgba(6,214,160,.08);border:1px solid rgba(6,214,160,.3);display:block;}
+.res.err{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.3);display:block;}
+.res h3{font-size:17px;font-weight:800;margin-bottom:5px;}
+.res p{color:var(--mut);font-size:13px;}
+.res-code{font-family:'Space Mono',monospace;font-size:10px;background:var(--sur2);border:1px solid var(--bdr);border-radius:5px;padding:9px;margin:11px 0;text-align:left;word-break:break-all;white-space:pre-wrap;max-height:200px;overflow-y:auto;}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bdr);}
+.trow:last-child{border-bottom:none;}
+.tlbl{color:var(--txt);font-size:13px;font-weight:600;}
+.trow small{color:var(--mut);font-size:11px;display:block;margin-top:1px;}
+input[type=checkbox]{width:36px;height:20px;appearance:none;background:var(--sur2);border:1px solid var(--bdr);border-radius:20px;cursor:pointer;position:relative;flex-shrink:0;}
+input[type=checkbox]::after{content:'';position:absolute;width:14px;height:14px;background:var(--mut);border-radius:50%;top:2px;left:2px;transition:.2s;}
+input[type=checkbox]:checked{background:rgba(0,229,160,.2);border-color:var(--acc);}
+input[type=checkbox]:checked::after{left:18px;background:var(--acc);}
+.dz{border:2px dashed var(--bdr);border-radius:10px;padding:26px;text-align:center;cursor:pointer;transition:.2s;}
+.dz:hover,.dz.over{border-color:var(--acc);background:rgba(0,229,160,.04);}
+.dz h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+.dz p{color:var(--mut);font-size:11px;}
+.tag{display:inline-flex;align-items:center;font-size:10px;font-family:'Space Mono',monospace;background:rgba(0,180,216,.1);color:#00b4d8;border:1px solid rgba(0,180,216,.2);padding:2px 7px;border-radius:4px;}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:sp .6s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--sur);}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px;}
+
+.photo-drop{border:2px dashed var(--bdr);border-radius:10px;padding:28px;text-align:center;cursor:pointer;transition:.2s;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.photo-drop:hover{border-color:var(--acc);background:rgba(0,229,160,.04);}
+.photo-drop h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+.photo-drop p{color:var(--mut);font-size:11px;}
+.media-drop{border:2px dashed var(--bdr);border-radius:8px;padding:18px;text-align:center;cursor:pointer;transition:.2s;}
+.media-drop:hover{border-color:var(--acc);background:rgba(0,229,160,.04);}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    <div><h1>ODK <span>AutoFill</span></h1></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="badge">SF Events &amp; Participants — Nigeria</span>
+    <span class="badge g"><span class="dot"></span>odk.ona.io</span>
+  </div>
+</header>
+<div class="wrap">
+<aside class="side">
+  <div>
+    <div class="stit">Server Config</div>
+    <div class="srv">
+      <div class="row"><span class="sl">Host</span><span class="sv">odk.ona.io</span></div>
+      <div class="row"><span class="sl">Form</span><span class="sv">Scaling_Piloting_Event</span></div>
+      <div class="row"><span class="sl">User</span><span class="sv">akilimong</span></div>
+      <div class="row"><span class="sl">Auth</span><span class="sv">Basic (stored)</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="stit">Steps</div>
+    <div class="steps">
+      <button class="sb active" onclick="goTo(0)" id="sb0"><span class="sn">1</span>Event Info</button>
+      <button class="sb" onclick="goTo(1)" id="sb1"><span class="sn">2</span>Location — Nigeria</button>
+      <button class="sb" onclick="goTo(2)" id="sb2"><span class="sn">3</span>Participants</button>
+      <button class="sb" onclick="goTo(3)" id="sb3"><span class="sn">4</span>Photos &amp; Media</button>
+      <button class="sb" onclick="goTo(4)" id="sb4"><span class="sn">5</span>Preview &amp; Submit</button>
+    </div>
+  </div>
+  <div style="flex:1">
+    <div class="stit">Activity Log</div>
+    <div class="logbox" id="LOG"></div>
+  </div>
+  <button class="btn btnd" style="width:100%;justify-content:center" onclick="resetAll()">🔄 Reset Form</button>
+</aside>
+<main class="main">
+
+<!-- PAGE 0 -->
+<div class="pg active" id="pg0">
+  <div class="ph"><h2>Event Information</h2><p>Fill all starred ★ fields. All dropdowns are loaded directly from your XLS form.</p></div>
+  <div class="card">
+    <h3>🌍 General</h3>
+    <div class="fg">
+      <div class="fgrp">
+        <label>Piloting or Scaling <span class="r">★</span></label>
+        <select id="pilotingorscaling">
+          <option value="">— Select —</option>
+          <option value="piloting">Piloting</option>
+          <option value="scaling">Scaling</option>
+        </select>
+      </div>
+      <div class="fgrp">
+        <label>Use Case <span class="r">★</span></label>
+        <select id="UseCase" onchange="onUCChange()"><option value="">— Select Use Case —</option></select>
+      </div>
+      <div class="fgrp">
+        <label>Event Type <span class="r">★</span></label>
+        <select id="event" onchange="showHide('ewrap',this.value==='other')"><option value="">— Select Event Type —</option></select>
+      </div>
+      <div class="fgrp">
+        <label>Start Date <span class="r">★</span></label>
+        <input type="date" id="startdate">
+      </div>
+      <div class="fgrp full" id="ewrap" style="display:none">
+        <label>Specify Other Event Type <span class="r">★</span></label>
+        <input type="text" id="event_other" placeholder="Describe the event type">
+      </div>
+      <div class="fgrp full">
+        <label>Event Title <span class="r">★</span></label>
+        <input type="text" id="title" placeholder="e.g. AKILIMO Cassava Training Workshop — Benue State">
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>👤 Organizer / Respondent</h3>
+    <div class="fg">
+      <div class="fgrp"><label>First Name <span class="r">★</span></label><input type="text" id="firstNameEN" placeholder="First name"></div>
+      <div class="fgrp"><label>Surname <span class="r">★</span></label><input type="text" id="surNameEN" placeholder="Last name"></div>
+      <div class="fgrp">
+        <label>Gender <span class="r">★</span></label>
+        <select id="genderRE">
+          <option value="">— Select —</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="fgrp"><label>Phone Number <span class="r">★</span></label><input type="tel" id="organizerPhone" placeholder="+234 800 000 0000"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🏢 Partner, Crops &amp; Format</h3>
+    <div class="fg">
+      <div class="fgrp full">
+        <label>SF Partner <span class="r">★</span></label>
+        <select id="partner" onchange="showHide('pwrap',this.value==='other')"><option value="">— Select Partner —</option></select>
+      </div>
+      <div class="fgrp full" id="pwrap" style="display:none">
+        <label>Specify Other Partner <span class="r">★</span></label>
+        <input type="text" id="partner_other" placeholder="Organisation name">
+      </div>
+      <div class="fgrp">
+        <label>Crop(s) <span class="r">★</span> <em style="font-weight:400;color:var(--mut);font-size:10px">Ctrl+click for multiple</em></label>
+        <div class="ms-container" id="ms-crop"></div>
+      </div>
+      <div class="fgrp">
+        <label>Thematic Areas <span class="r">★</span> <em style="font-weight:400;color:var(--mut);font-size:10px">Ctrl+click for multiple</em></label>
+        <div class="ms-container" id="ms-trainingThemes"></div>
+      </div>
+      <div class="fgrp full">
+        <label>Formats / Materials <span class="r">★</span> <em style="font-weight:400;color:var(--mut);font-size:10px">Ctrl+click for multiple</em></label>
+        <div class="ms-container" id="ms-format"></div>
+      </div>
+      <div class="fgrp">
+        <label>Total Participants on List <span class="r">★</span></label>
+        <input type="number" id="nrParticipants" placeholder="e.g. 25" min="0">
+      </div>
+      <div class="fgrp">
+        <label>Remarks / Comments</label>
+        <input type="text" id="remarks" placeholder="Optional">
+      </div>
+    </div>
+  </div>
+  <div class="acts"><div></div><button class="btn btnp" onclick="goTo(1)">Next: Location →</button></div>
+</div>
+
+<!-- PAGE 1 -->
+<div class="pg" id="pg1">
+  <div class="ph"><h2>Event Location — Nigeria</h2><p>Select a State and the LGA list auto-populates. All 37 states and 775 LGAs are loaded.</p></div>
+  <div class="card">
+    <h3>📍 Administrative Location</h3>
+    <div class="fg">
+      <div class="fgrp">
+        <label>State (Admin Level 1) <span class="r">★</span></label>
+        <select id="admin_1" onchange="populateLGAs()"><option value="">— Select State —</option></select>
+      </div>
+      <div class="fgrp">
+        <label>LGA (Admin Level 2) <span class="r">★</span></label>
+        <select id="admin_2"><option value="">— Select State first —</option></select>
+      </div>
+      <div class="fgrp"><label>City / Town / Village <span class="r">★</span></label><input type="text" id="city" placeholder="e.g. Makurdi Town"></div>
+      <div class="fgrp"><label>Venue Name <span class="r">★</span></label><input type="text" id="venue" placeholder="e.g. State Agricultural Hall"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🛰 GPS Coordinates</h3>
+    <div class="fg">
+      <div class="fgrp">
+        <label>GPS Entry Method</label>
+        <select id="gpsMethod">
+          <option value="manual">Manual Entry</option>
+          <option value="digital">Device GPS</option>
+        </select>
+      </div>
+      <div class="fgrp" style="justify-content:flex-end;padding-top:18px">
+        <button class="btn btns" onclick="getGPS()">📡 Use My Current Location</button>
+      </div>
+      <div class="fgrp"><label>Latitude</label><input type="number" step="any" id="gps_lat" placeholder="e.g. 7.3985"></div>
+      <div class="fgrp"><label>Longitude</label><input type="number" step="any" id="gps_lng" placeholder="e.g. 3.9408"></div>
+      <div class="fgrp"><label>Altitude (m)</label><input type="number" step="any" id="gps_alt" placeholder="e.g. 120"></div>
+      <div class="fgrp"><label>Accuracy (m)</label><input type="number" step="any" id="gps_acc" placeholder="e.g. 5"></div>
+    </div>
+  </div>
+  <div class="acts"><button class="btn btns" onclick="goTo(0)">← Back</button><button class="btn btnp" onclick="goTo(2)">Next: Participants →</button></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="pg" id="pg2">
+  <div class="ph"><h2>Participants</h2><p>Add individually or bulk-import via CSV. Yellow fields are required.</p></div>
+  <div class="card">
+    <h3>📥 Bulk Import (CSV)</h3>
+    <div class="dz" id="DZ" onclick="document.getElementById('csvFile').click()">
+      <div style="font-size:26px;margin-bottom:7px">📄</div>
+      <h4>Drop a CSV file or click to browse</h4>
+      <p>Columns: name, gender, ag_group (or age_group), participantsType (or participant_type), phone, organization, position</p>
+    </div>
+    <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="importCSV(event)">
+  </div>
+  <div class="card">
+    <h3>👥 Participant List <span class="tag" id="ppCount">0 added</span></h3>
+    <div id="ppList"></div>
+    <button class="addbtn" onclick="addPP()">+ Add Participant</button>
+  </div>
+  <div class="acts"><button class="btn btns" onclick="goTo(1)">← Back</button><button class="btn btnp" onclick="goTo(3)">Next: Photos →</button></div>
+</div>
+
+
+<!-- PAGE 3 — PHOTOS & MEDIA -->
+<div class="pg" id="pg3">
+  <div class="ph"><h2>Photos &amp; Media</h2><p>Upload event photos and any media files. The main event photo is recommended; media files apply only to radio/TV events.</p></div>
+
+  <div class="card">
+    <h3>📸 Event Photo</h3>
+    <p style="color:var(--mut);font-size:12px;margin-bottom:14px">
+      Please upload a photo of the <strong style="color:var(--txt)">event setup and participation</strong>. 
+      This is attached to the ODK submission as the primary event image.
+    </p>
+    <div class="fg">
+      <div class="fgrp full">
+        <label>Event Photo <span style="color:var(--mut);font-weight:400;font-size:10px">(JPG, PNG — max 10 MB recommended)</span></label>
+        <div class="photo-drop" id="photoDrop" onclick="document.getElementById('photoFile').click()">
+          <div id="photoPreview" style="display:none;text-align:center">
+            <img id="photoImg" style="max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--bdr)" alt="Event photo preview">
+            <div style="margin-top:8px;font-size:11px;color:var(--ok)" id="photoName"></div>
+            <button class="btn btnd" onclick="clearPhoto(event)" style="margin-top:8px;font-size:11px;padding:5px 12px">✕ Remove Photo</button>
+          </div>
+          <div id="photoPlaceholder">
+            <div style="font-size:36px;margin-bottom:8px">📷</div>
+            <h4>Drop photo here or click to browse</h4>
+            <p>Supports JPG, PNG, HEIC</p>
+          </div>
+        </div>
+        <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="loadPhoto(event)">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📻 Media Event Files <span style="font-size:10px;font-weight:400;color:var(--mut);text-transform:none;letter-spacing:0">(only for Radio / TV events)</span></h3>
+    <p style="color:var(--mut);font-size:12px;margin-bottom:14px">
+      If this was a media event (radio show, TV coverage), upload the caller log and/or recording/transcript files below.
+    </p>
+    <div class="fg">
+      <div class="fgrp">
+        <label>Caller Log File <span style="color:var(--mut);font-weight:400;font-size:10px">(name, phone, location of callers)</span></label>
+        <div class="media-drop" id="callerDrop" onclick="document.getElementById('callerFile').click()">
+          <div style="font-size:22px">📋</div>
+          <div id="callerName" style="font-size:11px;color:var(--mut);margin-top:5px">No file selected</div>
+        </div>
+        <input type="file" id="callerFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" style="display:none" onchange="loadMedia('caller',event)">
+      </div>
+      <div class="fgrp">
+        <label>Recording / Transcript File <span style="color:var(--mut);font-weight:400;font-size:10px">(voice or text of discussion)</span></label>
+        <div class="media-drop" id="transcriptDrop" onclick="document.getElementById('transcriptFile').click()">
+          <div style="font-size:22px">🎙️</div>
+          <div id="transcriptName" style="font-size:11px;color:var(--mut);margin-top:5px">No file selected</div>
+        </div>
+        <input type="file" id="transcriptFile" accept=".pdf,.doc,.docx,.mp3,.mp4,.wav,.txt" style="display:none" onchange="loadMedia('transcript',event)">
+      </div>
+    </div>
+    <p style="color:var(--mut);font-size:11px;margin-top:12px;padding:8px;background:var(--sur2);border-radius:6px;border-left:3px solid var(--wrn)">
+      ⚠️ <strong>Note:</strong> ODK Collect supports file attachments via the ODK submission API. 
+      Files will be Base64-encoded and included in the multipart submission. Large files (&gt;5 MB) may be slow on mobile connections.
+    </p>
+  </div>
+
+  <div class="acts">
+    <button class="btn btns" onclick="goTo(2)">← Back</button>
+    <button class="btn btnp" onclick="goTo(4)">Next: Preview &amp; Submit →</button>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="pg" id="pg4">
+  <div class="ph"><h2>Preview &amp; Submit</h2><p>Review the ODK XML then submit to the server.</p></div>
+  <div class="card">
+    <h3>⚙️ Settings</h3>
+    <div class="trow"><div><span class="tlbl">Validate Required Fields</span><small>Block submission if any ★ field is empty</small></div><input type="checkbox" id="doValidate" checked></div>
+    <div class="trow"><div><span class="tlbl">Dry Run (no actual submission)</span><small>Generate XML but do NOT post to server</small></div><input type="checkbox" id="dryRun"></div>
+  </div>
+  <div class="card">
+    <h3>📄 Generated ODK XML</h3>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px">
+      <button class="btn btns" onclick="refreshXML()" style="font-size:11px;padding:6px 12px">🔄 Refresh XML</button>
+      <button class="btn btns" onclick="copyXML()" style="font-size:11px;padding:6px 12px">📋 Copy XML</button>
+    </div>
+    <div class="xmlpre" id="xmlPre">Click "Refresh XML" to generate preview...</div>
+  </div>
+  <div class="res" id="resOK"></div>
+  <div class="res" id="resERR"></div>
+  <div class="acts">
+    <button class="btn btns" onclick="goTo(3)">← Back</button>
+    <button class="btn" id="diagBtn" onclick="fetchXFormPhoneField()" style="background:#f6c90e;color:#000;border:none;font-weight:700;cursor:pointer;">🔍 Detect Phone Field</button>
+    <button class="btn btnp" id="subBtn" onclick="submitForm()">🚀 Submit to ODK Server</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── ALL FORM DATA ─────────────────────────────────────────────────
+var USECASES = [
+  {n:"AKILIMO",l:"AKILIMO"},
+  {n:"aflasafe",l:"Aflasafe"},
+  {n:"ATAFI-CARI/MOVE",l:"ATAFI-CARI/MOVE"},
+  {n:"sasakawa_ng",l:"SAA Nigeria"},
+  {n:"mercy_corps",l:"Mercy Corps Sprout"},
+  {n:"cocoasoils",l:"CocoaSoils"},
+  {n:"one_acre",l:"One Acre Fund"},
+  {n:"drc_coffee",l:"DRC Coffee (OLAM)"},
+  {n:"solidaridad",l:"Solidaridad Soy Advisory"},
+  {n:"gaip_gh",l:"GAIP Ghana"},
+  {n:"rainforest_all",l:"Rainforest Alliance Cocoa"},
+  {n:"fert_et",l:"Fertilizer Ethiopia"},
+  {n:"dg_et",l:"Digital Green Ethiopia"},
+  {n:"dsr_kh",l:"DSR Cambodia"},
+  {n:"dsr_vn",l:"DSR Vietnam"},
+  {n:"rab_rw",l:"RAB Rwanda"},
+  {n:"cag_ma",l:"Morocco CAg"},
+  {n:"South_Asia_Planting_Date",l:"South Asia Planting Date"},
+  {n:"LatAm-AgroTutor",l:"LatAm AgroTutor"},
+  {n:"FTMA",l:"FTMA Acid Soils"},
+  {n:"TNC_CHEFS",l:"TNC CHEFS"},
+  {n:"ESOKO_Ghana_(SSPiNG)",l:"ESOKO Ghana (SSPiNG)"},
+  {n:"Irrigated_Egypt_Govt",l:"Irrigated Egypt Govt."}
+];
+
+var EVENTS = [
+  {n:"training",l:"Training (individual and group)"},
+  {n:"field_day",l:"Field Day"},
+  {n:"demo_field",l:"Demonstration Field"},
+  {n:"farmer_field_school",l:"Farmer Field School"},
+  {n:"field_visit",l:"Field Visit (incl. reflection meeting)"},
+  {n:"community_meeting",l:"Community Meeting"},
+  {n:"coaching",l:"Coaching (incl. farmer peer-to-peer)"},
+  {n:"cross_visit",l:"Cross Visit between Communities"},
+  {n:"media_event",l:"Media Event (radio and TV)"},
+  {n:"sensitization_event",l:"Sensitization Event"},
+  {n:"stakeholder_meeting",l:"Stakeholder Meeting"},
+  {n:"agric_show",l:"Agric Show"},
+  {n:"video_show",l:"Video Show"},
+  {n:"training_others",l:"Training for other value chain actors"},
+  {n:"Women_meeting",l:"Women Meeting"},
+  {n:"Twigire_muhinzi",l:"Twigire Muhinzi"},
+  {n:"other",l:"Other"}
+];
+
+var FORMATS = [
+  {n:"paper_based",l:"Paper Based (leaflet, flyer, manual)"},
+  {n:"sms",l:"SMS (1-way or 2-way)"},
+  {n:"app",l:"Smartphone / Mobile App"},
+  {n:"video",l:"Video"},
+  {n:"chatbot",l:"Chatbot"},
+  {n:"social_media",l:"Social Media (Facebook, WhatsApp)"},
+  {n:"ivr",l:"Interactive Voice Response (IVR)"},
+  {n:"ussd",l:"USSD"},
+  {n:"other",l:"Other"}
+];
+
+var THEMES = [
+  {n:"Weed_Management_BPP",l:"Weed Management and Best Planting Practices"},
+  {n:"Fertilizer_Recommendation",l:"Site-Specific Fertilizer Recommendation"},
+  {n:"Cassava_Maize_Intercrop",l:"Cassava Maize Intercrop"},
+  {n:"Schedule_planting",l:"Schedule Planting and High Starch Content"},
+  {n:"other",l:"Other"}
+];
+
+var CROPS = [
+  {n:"Cassava",l:"Cassava"},{n:"Maize",l:"Maize"},{n:"Rice",l:"Rice"},
+  {n:"Soybean",l:"Soybean"},{n:"Groundnut",l:"Groundnut"},{n:"Yam",l:"Yam"},
+  {n:"Cocoa",l:"Cocoa"},{n:"other",l:"Other"}
+];
+
+var PP_TYPES = [
+  {n:"Farmer",l:"Farmer"},
+  {n:"lead_farmers",l:"Lead Farmer"},
+  {n:"EAs",l:"Extension Officer / Agent"},
+  {n:"Government_organization_staff",l:"Government Extension Staff (Supervisor)"},
+  {n:"NGO_staff",l:"NGO Staff"},
+  {n:"private_organization",l:"Private Company / Organisation Staff"},
+  {n:"researchers",l:"Researcher"},
+  {n:"breeder",l:"Breeder"},
+  {n:"other",l:"Other"}
+];
+
+var AGE_CATS = [
+  {n:"15-24",l:"15 - 24"},{n:"25-39",l:"25 - 39"},{n:"40-64",l:"40 - 64"},{n:"65+",l:"65+"}
+];
+
+var PARTNERS = [
+  {n:"2Scale",l:"2Scale"},{n:"365FARMS",l:"365FARMS"},
+  {n:"ABM_Consulting_Agency",l:"ABM Consulting Agency"},
+  {n:"ADP_Rivers",l:"ADP Rivers"},{n:"AFAN_Ekiti",l:"AFAN Ekiti"},
+  {n:"AFAN_Osun",l:"AFAN Osun"},{n:"Afri_Farm_Sync",l:"Afri Farm Sync"},
+  {n:"African_Youth_Entrepreneurs_Network",l:"African Youth Entrepreneurs Network"},
+  {n:"Afrifarm_and_Seeders_Ltd",l:"Afrifarm and Seeders Ltd"},
+  {n:"Agbekoya_Farmers",l:"Agbekoya Farmers Association"},
+  {n:"AGRECO_Shift",l:"AGRECO Shift"},{n:"Agrofest_Consulting",l:"Agrofest Consulting"},
+  {n:"AKANCHAWA_FMCS",l:"AKANCHAWA FMCS"},
+  {n:"Aladinma_Farmers",l:"Aladinma Farmers MPCS Ltd"},
+  {n:"ALAFRIKIY_Agro_Allied",l:"ALAFRIKIY Agro Allied and Services Ltd"},
+  {n:"AMREC",l:"AMREC"},{n:"APPEALS",l:"APPEALS (World Bank Project)"},
+  {n:"Arable_Farmers_Coop",l:"Arable Farmers Coop"},
+  {n:"ASADEP",l:"ASADEP"},
+  {n:"Agrochemical_Dealers_Benue",l:"Assoc. of Agrochemical Dealers Benue"},
+  {n:"AtmanCorp",l:"AtmanCorp"},
+  {n:"BASF_Agro_Chemical",l:"BASF Agro Chemical Ltd"},
+  {n:"Benizar_Investment",l:"Benizar Investment Nig Ltd"},
+  {n:"Benue_Cassava_Farmers",l:"Benue Cassava Farmers Multipurpose Assoc."},
+  {n:"Bioglobal_Investment",l:"Bioglobal Investment Ltd"},
+  {n:"Briolife_Agro_LTD",l:"Briolife Agro LTD"},
+  {n:"Brunos_Enterprise_Limited",l:"Brunos Enterprise Limited"},
+  {n:"Business_Support_Academy",l:"Business Support Academy (BSA)"},
+  {n:"CACOPMA",l:"Cassava Cottage Processing and Marketing Assoc."},
+  {n:"Cato_Foods",l:"Cato Foods"},{n:"CAVAII",l:"CAVAII"},
+  {n:"Cedro_Royal",l:"Cedro Royal"},{n:"CIA_GED",l:"CIA GED"},
+  {n:"Community_Links",l:"Community Links"},{n:"Crest_Agro",l:"Crest Agro"},
+  {n:"Crop_Doctor",l:"Crop Doctor"},{n:"CropLife",l:"CropLife"},
+  {n:"Delkom_Global",l:"Delkom Global Ltd"},
+  {n:"Delta_Modern_Farmers",l:"Delta Modern Farmers Multicooperative Society"},
+  {n:"Denkosin_Agric_Concept",l:"Denkosin Agric Concept"},
+  {n:"Eagleson",l:"Eagleson"},{n:"Ebi_MCS",l:"Ebi MCS"},
+  {n:"Edo_State_Cooperative",l:"Edo State Cooperative Farmers Agency"},
+  {n:"EIFAY_Africa",l:"EIFAY Africa"},
+  {n:"Enugu_Young_Farmers",l:"Enugu State Young Farmers Association"},
+  {n:"Erlsung_Farmers",l:"Erlsung Farmers Empowerment Limited"},
+  {n:"ESCFAL",l:"ESCFAL"},{n:"Esomchi_Foundation",l:"Esomchi Foundation"},
+  {n:"Eva_Covenant",l:"Eva-Covenant Agric Inputs"},
+  {n:"Eweko_Concept",l:"Eweko Concept"},
+  {n:"FADAMA",l:"FADAMA"},
+  {n:"Fadama_Farmer_Olamaboro",l:"Fadama Farmer Association Olamaboro"},
+  {n:"Fakorede_Evergreen",l:"Fakorede Evergreen Ventures"},
+  {n:"Farmers_Export_Market_Network",l:"Farmers Export Market Network"},
+  {n:"Fed_College_Agric_Akure",l:"Federal College of Agriculture Akure"},
+  {n:"FIIRO",l:"Federal Institute of Industrial Research Oshodi Lagos"},
+  {n:"Fieldplus_Agro",l:"Fieldplus Agro Initiatives"},
+  {n:"Food_For_All_International",l:"Food For All International"},
+  {n:"Forestry_Reserve_Commission",l:"Forestry Reserve Commission"},
+  {n:"Foundation_Justice_Dev_Peace",l:"Foundation for Justice Development and Peace"},
+  {n:"FUAM",l:"FUAM"},{n:"FUNAAB",l:"FUNAAB"},
+  {n:"GaatAgro",l:"GaatAgro"},{n:"Gede_Foundation",l:"Gede Foundation"},
+  {n:"Gemehaam_Bees",l:"Gemehaam Bees Limited"},
+  {n:"Getit_Agribusiness",l:"Getit Agribusiness Consulting"},
+  {n:"GIZ",l:"GIZ"},{n:"Gocham_Farm",l:"Gocham Farm"},
+  {n:"Harvestfield_Industries",l:"Harvestfield Industries Ltd"},
+  {n:"IITA",l:"IITA"},
+  {n:"Aflasafe_Blue_Factory",l:"Aflasafe Blue Factory"},
+  {n:"mercy_corps",l:"Mercy Corps"},
+  {n:"OLAM",l:"OLAM"},{n:"sucden",l:"SUCDEN"},
+  {n:"tulip",l:"TULIP"},{n:"olatunde",l:"OLATUNDE"},
+  {n:"sasakawa",l:"SASAKAWA Africa Association"},
+  {n:"farmer_hubshall",l:"Rural Farmers Hubshall"},
+  {n:"ocp_africa",l:"OCP Africa"},{n:"liweed",l:"LIWEED"},
+  {n:"indorama",l:"Indorama"},{n:"smart_agribus",l:"SmartAgribus"},
+  {n:"baero",l:"Bayero University"},
+  {n:"other",l:"Other (specify below)"}
+];
+
+var NG_STATES = [
+  "Abia","Adamawa","Akwa_Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno",
+  "Cross_River","Delta","Ebonyi","Edo","Ekiti","Enugu","Federal_Capital_Territory",
+  "Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos",
+  "Nassarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto",
+  "Taraba","Yobe","Zamfara"
+];
+
+var LGA_DATA = {
+  "Abia":["Aba_North","Aba_South","Arochukwu","Bende","Ikwuano","Isiala_Ngwa_North","Isiala_Ngwa_South","Isuikwuato","Obi_Ngwa","Ohafia","Osisioma","Ugwunagbo","Ukwa_East","Ukwa_West","Umu_Nneochi","Umuahia_North","Umuahia_South"],
+  "Adamawa":["Demsa","Fufure","Ganye","Gayuk","Gombi","Grie","Hong","Jada","Lamurde","Madagali","Maiha","Mayo_Belwa","Michika","Mubi_North","Mubi_South","Numan","Shelleng","Song","Toungo","Yola_North","Yola_South"],
+  "Akwa_Ibom":["Abak","Eastern_Obolo","Eket","Esit_Eket","Essien_Udim","Etim_Ekpo","Etinan","Ibeno","Ibesikpo_Asutan","Ibiono_Ibom","Ika","Ikono","Ikot_Abasi","Ikot_Ekpene","Ini","Itu","Mbo","Mkpat_Enin","Nsit_Atai","Nsit_Ibom","Nsit_Ubium","Obot_Akara","Okobo","Onna","Oron","Oruk_Anam","Udung_Uko","Ukanafun","Uruan","Urue_Offong_Oruko","Uyo"],
+  "Anambra":["Aguata","Anambra_East","Anambra_West","Anaocha","Awka_North","Awka_South","Ayamelum","Dunukofia","Ekwusigo","Idemili_North","Idemili_South","Ihiala","Njikoka","Nnewi_North","Nnewi_South","Ogbaru","Onitsha_North","Onitsha_South","Orumba_North","Orumba_South","Oyi"],
+  "Bauchi":["Alkaleri","Bauchi","Bogoro","Damban","Darazo","Dass","Ganjuwa","Giade","Itas_Gadau","Jama_are","Katagum","Kirfi","Misau","Ningi","Shira","Tafawa_Balewa","Toro","Warji","Zaki"],
+  "Bayelsa":["Brass","Ekeremor","Kolokuma_Opokuma","Nembe","Ogbia","Sagbama","Southern_Ijaw","Yenagoa"],
+  "Benue":["Ado","Agatu","Apa","Buruku","Gboko","Guma","Gwer_East","Gwer_West","Katsina_Ala","Konshisha","Kwande","Logo","Makurdi","Obi","Ogbadibo","Ohimini","Oju","Okpokwu","Oturkpo","Tarka","Ukum","Ushongo","Vandeikya"],
+  "Borno":["Abadam","Askira_Uba","Bama","Bayo","Biu","Chibok","Damboa","Dikwa","Gubio","Guzamala","Gwoza","Hawul","Jere","Kaga","Kala_Balge","Konduga","Kukawa","Kwaya_Kusar","Mafa","Magumeri","Maiduguri","Marte","Mobbar","Monguno","Ngala","Nganzai","Shani"],
+  "Cross_River":["Abi","Akamkpa","Akpabuyo","Bakassi","Bekwarra","Biase","Boki","Calabar_Municipal","Calabar_South","Etung","Ikom","Obanliku","Obubra","Obudu","Odukpani","Ogoja","Yakuur","Yala"],
+  "Delta":["Aniocha_North","Aniocha_South","Bomadi","Burutu","Ethiope_East","Ethiope_West","Ika_North_East","Ika_South","Isoko_North","Isoko_South","Ndokwa_East","Ndokwa_West","Okpe","Oshimili_North","Oshimili_South","Patani","Sapele","Udu","Ughelli_North","Ughelli_South","Ukwuani","Uvwie","Warri_North","Warri_South","Warri_South_West"],
+  "Ebonyi":["Abakaliki","Afikpo_North","Afikpo_South","Ebonyi","Ezza_North","Ezza_South","Ikwo","Ishielu","Ivo","Izzi","Ohaozara","Ohaukwu","Onicha"],
+  "Edo":["Akoko_Edo","Egor","Esan_Central","Esan_North_East","Esan_South_East","Esan_West","Etsako_Central","Etsako_East","Etsako_West","Igueben","Ikpoba_Okha","Orhionmwon","Oredo","Ovia_North_East","Ovia_South_West","Owan_East","Owan_West","Uhunmwonde"],
+  "Ekiti":["Ado_Ekiti","Efon","Ekiti_East","Ekiti_South_West","Ekiti_West","Emure","Gbonyin","Ido_Osi","Ijero","Ikere","Ikole","Ilejemeje","Irepodun_Ifelodun","Ise_Orun","Moba","Oye"],
+  "Enugu":["Aninri","Awgu","Enugu_East","Enugu_North","Enugu_South","Ezeagu","Igbo_Etiti","Igbo_Eze_North","Igbo_Eze_South","Isi_Uzo","Nkanu_East","Nkanu_West","Nsukka","Oji_River","Udenu","Udi","Uzo_Uwani"],
+  "Federal_Capital_Territory":["Abaji","Abuja_Municipal","Bwari","Gwagwalada","Kuje","Kwali"],
+  "Gombe":["Akko","Balanga","Billiri","Dukku","Funakaye","Gombe","Kaltungo","Kwami","Nafada","Shongom","Yamaltu_Deba"],
+  "Imo":["Aboh_Mbaise","Ahiazu_Mbaise","Ehime_Mbano","Ezinihitte","Ideato_North","Ideato_South","Ihitte_Uboma","Ikeduru","Isiala_Mbano","Isu","Mbaitoli","Ngor_Okpala","Njaba","Nkwerre","Nwangele","Obowo","Oguta","Ohaji_Egbema","Okigwe","Orlu","Orsu","Oru_East","Oru_West","Owerri_Municipal","Owerri_North","Owerri_West","Unuimo"],
+  "Jigawa":["Auyo","Babura","Biriniwa","Birnin_Kudu","Buji","Dutse","Gagarawa","Garki","Gumel","Guri","Gwaram","Gwiwa","Hadejia","Jahun","Kafin_Hausa","Kazaure","Kiri_Kasama","Kiyawa","Maigatari","Malam_Madori","Miga","Ringim","Roni","Sule_Tankarkar","Taura","Yankwashi"],
+  "Kaduna":["Birnin_Gwari","Chikun","Giwa","Igabi","Ikara","Jaba","Jema_a","Kachia","Kaduna_North","Kaduna_South","Kagarko","Kajuru","Kaura","Kauru","Kubau","Kudan","Lere","Makarfi","Sabon_Gari","Sanga","Soba","Zangon_Kataf","Zaria"],
+  "Kano":["Albasu","Bagwai","Bebeji","Bichi","Bunkure","Dala","Dambatta","Dawakin_Kudu","Dawakin_Tofa","Doguwa","Fagge","Gabasawa","Garko","Garun_Mallam","Gaya","Gezawa","Gwale","Gwarzo","Kabo","Kano_Municipal","Karaye","Kibiya","Kiru","Kumbotso","Kunchi","Kura","Madobi","Makoda","Minjibir","Nasarawa","Rano","Rimin_Gado","Rogo","Shanono","Sumaila","Takai","Tarauni","Tofa","Tsanyawa","Tudun_Wada","Ungogo","Warawa","Wudil"],
+  "Katsina":["Bakori","Batagarawa","Batsari","Baure","Bindawa","Charanchi","Dan_Musa","Dandume","Danja","Daura","Dutsi","Dutsin_Ma","Faskari","Funtua","Ingawa","Jibia","Kafur","Kaita","Kankara","Kankia","Katsina","Kurfi","Kusada","Mai_Adua","Malumfashi","Mani","Mashi","Matazu","Musawa","Rimi","Sabuwa","Safana","Sandamu","Zango"],
+  "Kebbi":["Aleiro","Arewa_Dandi","Argungu","Augie","Bagudo","Birnin_Kebbi","Bunza","Dandi","Fakai","Gwandu","Jega","Kalgo","Koko_Besse","Maiyama","Ngaski","Shanga","Suru","Wasagu_Danko","Yauri","Zuru"],
+  "Kogi":["Adavi","Ajaokuta","Ankpa","Bassa","Dekina","Ibaji","Idah","Igalamela_Odolu","Ijumu","Kabba_Bunu","Kogi","Kotonkarfe","Lokoja","Mopa_Muro","Ofu","Ogori_Magongo","Okehi","Okene","Olamaboro","Omala","Yagba_East","Yagba_West"],
+  "Kwara":["Asa","Baruten","Edu","Ekiti","Ifelodun","Ilorin_East","Ilorin_South","Ilorin_West","Irepodun","Isin","Kaiama","Moro","Offa","Oke_Ero","Oyun","Pategi"],
+  "Lagos":["Agege","Ajeromi_Ifelodun","Alimosho","Amuwo_Odofin","Apapa","Badagry","Epe","Eti_Osa","Ibeju_Lekki","Ifako_Ijaiye","Ikeja","Ikorodu","Kosofe","Lagos_Island","Lagos_Mainland","Mushin","Ojo","Oshodi_Isolo","Shomolu","Surulere"],
+  "Nassarawa":["Akwanga","Awe","Doma","Karu","Keana","Keffi","Kokona","Lafia","Nasarawa","Nasarawa_Egon","Obi","Toto","Wamba"],
+  "Niger":["Agaie","Agwara","Bida","Borgu","Bosso","Chanchaga","Edati","Gbako","Gurara","Katcha","Kontagora","Lapai","Lavun","Magama","Mariga","Mashegu","Mokwa","Moya","Paikoro","Rafi","Rijau","Shiroro","Suleja","Tafa","Wushishi"],
+  "Ogun":["Abeokuta_North","Abeokuta_South","Ado_Odo_Ota","Egbado_North","Egbado_South","Ewekoro","Ifo","Ijebu_East","Ijebu_North","Ijebu_North_East","Ijebu_Ode","Ikenne","Imeko_Afon","Ipokia","Obafemi_Owode","Odeda","Odogbolu","Ogun_Waterside","Remo_North","Sagamu"],
+  "Ondo":["Akoko_North_East","Akoko_North_West","Akoko_South_East","Akoko_South_West","Akure_North","Akure_South","Ese_Odo","Idanre","Ifedore","Ilaje","Ile_Oluji_Okeigbo","Irele","Odigbo","Okitipupa","Ondo_East","Ondo_West","Ose","Owo"],
+  "Osun":["Atakumosa_East","Atakumosa_West","Aiyedaade","Aiyedire","Boluwaduro","Boripe","Ede_North","Ede_South","Egbedore","Ejigbo","Ife_Central","Ife_East","Ife_North","Ife_South","Ifedayo","Ifelodun","Ila","Ilesa_East","Ilesa_West","Irepodun","Irewole","Isokan","Iwo","Obokun","Odo_Otin","Ola_Oluwa","Olorunda","Oriade","Orolu","Osogbo"],
+  "Oyo":["Afijio","Akinyele","Atiba","Atisbo","Egbeda","Ibadan_North","Ibadan_North_East","Ibadan_North_West","Ibadan_South_East","Ibadan_South_West","Ibarapa_Central","Ibarapa_East","Ibarapa_North","Ido","Irepo","Iseyin","Itesiwaju","Iwajowa","Kajola","Lagelu","Ogbomoso_North","Ogbomoso_South","Ogo_Oluwa","Olorunsogo","Oluyole","Ona_Ara","Orelope","Ori_Ire","Oyo_East","Oyo_West","Saki_East","Saki_West","Surulere"],
+  "Plateau":["Barkin_Ladi","Bassa","Bokkos","Jos_East","Jos_North","Jos_South","Kanam","Kanke","Langtang_North","Langtang_South","Mangu","Mikang","Pankshin","Quan_Pan","Riyom","Shendam","Wase"],
+  "Rivers":["Abua_Odual","Ahoada_East","Ahoada_West","Akuku_Toru","Andoni","Asari_Toru","Bonny","Degema","Eleme","Emohua","Etche","Gokana","Ikwerre","Khana","Obio_Akpor","Ogba_Egbema_Ndoni","Ogu_Bolo","Okrika","Omuma","Opobo_Nkoro","Oyigbo","Port_Harcourt","Tai"],
+  "Sokoto":["Binji","Bodinga","Dange_Shuni","Gada","Goronyo","Gudu","Gwadabawa","Illela","Isa","Kebbe","Kware","Rabah","Sabon_Birni","Shagari","Silame","Sokoto_North","Sokoto_South","Tambuwal","Tangaza","Tureta","Wamako","Wurno","Yabo"],
+  "Taraba":["Ardo_Kola","Bali","Donga","Gashaka","Gassol","Ibi","Jalingo","Karim_La","Kurmi","Lau","Sardauna","Takum","Ussa","Wukari","Yorro","Zing"],
+  "Yobe":["Bade","Bursari","Damaturu","Fika","Fune","Geidam","Gujba","Gulani","Jakusko","Karasuwa","Machina","Nangere","Nguru","Potiskum","Tarmuwa","Yunusari","Yusufari"],
+  "Zamfara":["Anka","Bakura","Birnin_Magaji","Bukkuyum","Bungudu","Gummi","Gusau","Kaura_Namoda","Maradun","Maru","Shinkafi","Talata_Mafara","Tsafe","Zurmi"]
+};
+
+var ODK = {server:'https://odk.ona.io/iita_nrm',user:'akilimong',pass:'AKILIMO=$'};
+
+// ── Cloudflare Worker proxy URL ──────────────────────────────────
+// After deploying cloudflare_worker.js, paste your Worker URL below.
+// e.g. 'https://odk-proxy.your-name.workers.dev'
+var WORKER_URL = 'PASTE_YOUR_WORKER_URL_HERE';
+
+// ── STATE ─────────────────────────────────────────────────────────
+var curStep = 0, participants = [], ppCtr = 0;
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function log(msg, t) {
+  var a = document.getElementById('LOG');
+  var ts = new Date().toLocaleTimeString('en-GB');
+  var d = document.createElement('div');
+  d.className = t==='ok'?'lok':t==='err'?'lerr':t==='info'?'linf':t==='warn'?'lwrn':'';
+  d.textContent = '['+ts+'] '+msg;
+  a.appendChild(d); a.scrollTop = a.scrollHeight;
+}
+
+function gv(id) {
+  // Custom multi-select: read from hidden input
+  var hidden = document.getElementById('ms-hidden-'+id);
+  if (hidden) return hidden.value || '';
+  var el = document.getElementById(id);
+  if (!el) return '';
+  if (el.tagName==='SELECT' && el.multiple)
+    return Array.from(el.selectedOptions).map(function(o){return o.value;}).join(' ');
+  return el.value || '';
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showHide(id, show) {
+  document.getElementById(id).style.display = show ? '' : 'none';
+}
+
+// ── CUSTOM MULTI-SELECT WIDGET ───────────────────────────────────
+function buildMS(containerId, fieldId, arr, placeholder) {
+  var container = document.getElementById(containerId);
+  if (!container) return;
+  var selected = [];
+
+  // Hidden input that gv() reads
+  var hidden = document.createElement('input');
+  hidden.type = 'hidden';
+  hidden.id = 'ms-hidden-' + fieldId;
+  container.appendChild(hidden);
+
+  // The visible box showing pills + placeholder
+  var wrap = document.createElement('div');
+  wrap.className = 'ms-wrap';
+  wrap.style.cursor = 'pointer';
+  container.appendChild(wrap);
+
+  var pillsDiv = document.createElement('div');
+  pillsDiv.className = 'ms-pills';
+  wrap.appendChild(pillsDiv);
+
+  var ph = document.createElement('span');
+  ph.className = 'ms-placeholder';
+  ph.textContent = placeholder || 'Select…';
+  wrap.appendChild(ph);
+
+  // Dropdown
+  var dropdown = document.createElement('div');
+  dropdown.className = 'ms-dropdown';
+  container.appendChild(dropdown);
+
+  // Build options
+  arr.forEach(function(item) {
+    var opt = document.createElement('div');
+    opt.className = 'ms-opt';
+    opt.dataset.value = item.n;
+    opt.dataset.label = item.l;
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.tabIndex = -1;
+    opt.appendChild(cb);
+    var span = document.createElement('span');
+    span.textContent = item.l;
+    opt.appendChild(span);
+
+    opt.addEventListener('mousedown', function(e) {
+      e.preventDefault(); // prevent blur closing dropdown before toggle
+      var idx = selected.indexOf(item.n);
+      if (idx === -1) { selected.push(item.n); opt.classList.add('sel'); cb.checked = true; }
+      else { selected.splice(idx,1); opt.classList.remove('sel'); cb.checked = false; }
+      render();
+    });
+    dropdown.appendChild(opt);
+  });
+
+  function render() {
+    pillsDiv.innerHTML = '';
+    if (selected.length === 0) { ph.style.display = ''; }
+    else {
+      ph.style.display = 'none';
+      selected.forEach(function(val) {
+        var item2 = arr.find(function(a){return a.n===val;});
+        if (!item2) return;
+        var pill = document.createElement('span');
+        pill.className = 'ms-pill';
+        pill.textContent = item2.l;
+        pill.addEventListener('mousedown', function(e) {
+          e.preventDefault(); e.stopPropagation();
+          var i = selected.indexOf(val);
+          if (i !== -1) selected.splice(i,1);
+          // uncheck in dropdown
+          var optEl = dropdown.querySelector('[data-value="'+val+'"]');
+          if (optEl) { optEl.classList.remove('sel'); optEl.querySelector('input').checked = false; }
+          render();
+        });
+        pillsDiv.appendChild(pill);
+      });
+    }
+    hidden.value = selected.join(' ');
+  }
+
+  // Toggle dropdown open/close
+  wrap.addEventListener('click', function(e) {
+    var isOpen = dropdown.classList.contains('open');
+    // close all other dropdowns first
+    document.querySelectorAll('.ms-dropdown.open').forEach(function(d){ d.classList.remove('open'); });
+    if (!isOpen) dropdown.classList.add('open');
+  });
+
+  // Close on outside click
+  document.addEventListener('click', function(e) {
+    if (!container.contains(e.target)) dropdown.classList.remove('open');
+  });
+
+  render();
+}
+
+function fillSelect(selId, arr, blank) {
+  var sel = document.getElementById(selId);
+  if (!sel) return;
+  sel.innerHTML = '';
+  if (blank) {
+    var ob = document.createElement('option');
+    ob.value=''; ob.textContent=blank;
+    ob.style.background='#ffffff'; ob.style.color='#111111';
+    sel.appendChild(ob);
+  }
+  arr.forEach(function(item) {
+    var o = document.createElement('option');
+    o.value = item.n;
+    o.textContent = item.l;
+    o.style.background = '#ffffff';
+    o.style.color = '#111111';
+    sel.appendChild(o);
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+function init() {
+  fillSelect('UseCase', USECASES, '— Select Use Case —');
+  fillSelect('event', EVENTS, '— Select Event Type —');
+  buildMS('ms-crop', 'crop', CROPS, 'Select crop(s)…');
+  buildMS('ms-trainingThemes', 'trainingThemes', THEMES, 'Select thematic area(s)…');
+  buildMS('ms-format', 'format', FORMATS, 'Select format(s) / material(s)…');
+  fillSelect('partner', PARTNERS, '— Select Partner —');
+
+  var s = document.getElementById('admin_1');
+  s.innerHTML = '<option value="">— Select State —</option>';
+  NG_STATES.forEach(function(st) {
+    var o = document.createElement('option');
+    o.value=st; o.textContent=st.replace(/_/g,' ');
+    o.style.background='#ffffff'; o.style.color='#111111';
+    s.appendChild(o);
+  });
+
+  log('Ready — '+USECASES.length+' use cases, '+EVENTS.length+' event types, '+PARTNERS.length+' partners loaded', 'ok');
+  log('Nigeria: '+NG_STATES.length+' states, '+Object.keys(LGA_DATA).reduce(function(a,k){return a+LGA_DATA[k].length;},0)+' LGAs loaded', 'info');
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+function goTo(s) {
+  document.getElementById('pg'+curStep).classList.remove('active');
+  document.getElementById('sb'+curStep).classList.remove('active');
+  if (s > curStep) document.getElementById('sb'+curStep).classList.add('done');
+  curStep = s;
+  document.getElementById('pg'+curStep).classList.add('active');
+  document.getElementById('sb'+curStep).classList.add('active');
+  document.getElementById('sb'+curStep).classList.remove('done');
+  if (s===4) refreshXML();
+}
+
+function onUCChange() { log('Use Case: '+gv('UseCase'), 'info'); }
+
+// ── LGAs ─────────────────────────────────────────────────────────
+function populateLGAs() {
+  var st = gv('admin_1');
+  var sel = document.getElementById('admin_2');
+  sel.innerHTML = '<option value="">— Select LGA —</option>';
+  if (st && LGA_DATA[st]) {
+    LGA_DATA[st].forEach(function(lga) {
+      var o = document.createElement('option');
+      o.value=lga; o.textContent=lga.replace(/_/g,' ');
+      o.style.background='#ffffff'; o.style.color='#111111';
+      sel.appendChild(o);
+    });
+    log('Loaded '+LGA_DATA[st].length+' LGAs for '+st.replace(/_/g,' '), 'info');
+  }
+}
+
+// ── GPS ───────────────────────────────────────────────────────────
+function getGPS() {
+  if (!navigator.geolocation) { log('GPS not supported','err'); return; }
+  log('Requesting location...','info');
+  navigator.geolocation.getCurrentPosition(
+    function(p) {
+      document.getElementById('gps_lat').value = p.coords.latitude.toFixed(6);
+      document.getElementById('gps_lng').value = p.coords.longitude.toFixed(6);
+      document.getElementById('gps_alt').value = (p.coords.altitude||0).toFixed(1);
+      document.getElementById('gps_acc').value = p.coords.accuracy.toFixed(1);
+      log('GPS: '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4),'ok');
+    },
+    function(e) { log('GPS error: '+e.message,'err'); }
+  );
+}
+
+// ── PARTICIPANTS ──────────────────────────────────────────────────
+function addPP(d) {
+  d = d||{};
+  participants.push({id:++ppCtr, data:d});
+  renderPPs();
+}
+
+function removePP(id) {
+  participants = participants.filter(function(p){return p.id!==id;});
+  renderPPs();
+}
+
+// Fuzzy match: trim, lowercase, ignore spaces/underscores
+function fmatch(a, b) {
+  if (!a || !b) return false;
+  var clean = function(s){ return s.trim().toLowerCase().replace(/[_\s-]/g,''); };
+  return clean(a) === clean(b);
+}
+
+// Normalise area_unit value to 'hectare' or 'acre'
+function normalizeAreaUnit(raw) {
+  if (!raw) return '';
+  var r = raw.trim().toLowerCase();
+  if (r.indexOf('hect') !== -1 || r === 'ha') return 'hectare';
+  if (r.indexOf('acre') !== -1 || r === 'ac') return 'acre';
+  return raw; // return as-is if unrecognised
+}
+
+// Normalise an age-group string from a CSV (e.g. "26_35", "26-35", "18_25")
+// to the nearest AGE_CATS bucket value used by this tool.
+function normalizeAgeGroup(raw) {
+  if (!raw) return '';
+  // Already matches a known bucket directly?
+  var direct = AGE_CATS.filter(function(c){ return fmatch(raw, c.n) || fmatch(raw, c.l); });
+  if (direct.length) return direct[0].n;
+  // Extract the lower bound of the range (first number found)
+  var nums = raw.replace(/[^0-9]/g,' ').trim().split(/\s+/).map(Number).filter(function(n){ return !isNaN(n); });
+  if (!nums.length) return raw; // can't parse, return as-is
+  var lo = nums[0];
+  // Map lower bound to bucket
+  if (lo < 25) return '15-24';
+  if (lo < 40) return '25-39';
+  if (lo < 65) return '40-64';
+  return '65+';
+}
+
+function renderPPs() {
+  document.getElementById('ppCount').textContent = participants.length+' added';
+  var list = document.getElementById('ppList');
+  if (!participants.length) { list.innerHTML=''; return; }
+  list.innerHTML = participants.map(function(pp, idx) {
+    var d = pp.data;
+    var aOpts = AGE_CATS.map(function(a){
+      return '<option value="'+a.n+'"'+(fmatch(d.age_group,a.n)?' selected':'')+'>'+a.l+'</option>';
+    }).join('');
+    var tOpts = PP_TYPES.map(function(t){
+      return '<option value="'+t.n+'"'+(fmatch(d.participant_type,t.n)||fmatch(d.participant_type,t.l)?' selected':'')+'>'+t.l+'</option>';
+    }).join('');
+    var eduOpts = [
+      {v:'none',l:'None'},
+      {v:'primary',l:'Primary'},
+      {v:'secondary',l:'Secondary'},
+      {v:'tertiary',l:'Tertiary'},
+      {v:'vocational',l:'Vocational'}
+    ].map(function(e){
+      return '<option value="'+e.v+'"'+(fmatch(d.education,e.v)?' selected':'')+'>'+e.l+'</option>';
+    }).join('');
+    var ownNo   = (d.own_phone === 'no');
+    var ownerOpts = ['Self','Brother','Sister','Son','Daughter','Wife','Husband','Friend','Other'].map(function(o){
+      return '<option value="'+o.toLowerCase()+'"'+(fmatch(d.phone_owner,o.toLowerCase())?' selected':'')+'>'+o+'</option>';
+    }).join('');
+
+    return (
+      '<div class="ppc">'+
+      '<div class="pphead"><span class="ppnum">PARTICIPANT #'+(idx+1)+'</span>'+
+      '<button class="rmbtn" onclick="removePP('+pp.id+')">✕ Remove</button></div>'+
+      '<div class="fg">'+
+
+        '<div class="fgrp"><label>Full Name <span class="r">★</span></label>'+
+        '<input type="text" id="pn'+pp.id+'" value="'+(d.name||'')+'" placeholder="Full name"></div>'+
+
+        '<div class="fgrp"><label>Gender <span class="r">★</span></label>'+
+        '<select id="pgen'+pp.id+'"><option value="">—</option>'+
+        '<option value="male"'+(d.gender==='male'?' selected':'')+'>Male</option>'+
+        '<option value="female"'+(d.gender==='female'?' selected':'')+'>Female</option>'+
+        '</select></div>'+
+
+        '<div class="fgrp"><label>Age Group <span class="r">★</span></label>'+
+        '<select id="pa'+pp.id+'"><option value="">—</option>'+aOpts+'</select></div>'+
+
+        '<div class="fgrp"><label>Participant Type <span class="r">★</span></label>'+
+        '<select id="pt'+pp.id+'"><option value="">—</option>'+tOpts+'</select></div>'+
+
+        '<div class="fgrp"><label>Organization</label>'+
+        '<input type="text" id="po'+pp.id+'" value="'+(d.organization||'')+'" placeholder="Organisation name"></div>'+
+
+        '<div class="fgrp"><label>Education Level</label>'+
+        '<select id="pedu'+pp.id+'"><option value="">—</option>'+eduOpts+'</select></div>'+
+
+        '<div class="fgrp full"><label>Phone <span class="r">★</span></label>'+
+        '<input type="tel" id="pph'+pp.id+'" value="'+(d.phone||'')+'" placeholder="+234 800 000 0000"></div>'+
+
+        '<div class="fgrp"><label>Phone belongs to participant? <span class="r">★</span></label>'+
+        '<select id="pown'+pp.id+'" onchange="togglePhoneOwner('+pp.id+')">'+
+        '<option value="">—</option>'+
+        '<option value="yes"'+(d.own_phone==='yes'?' selected':'')+'>Yes</option>'+
+        '<option value="no"'+(ownNo?' selected':'')+'>No</option>'+
+        '</select></div>'+
+
+        '<div class="fgrp" id="pwrap'+pp.id+'" style="'+(ownNo?'':'display:none')+'">'+
+        '<label>Phone owner</label>'+
+        '<select id="pphown'+pp.id+'"><option value="">— Select —</option>'+ownerOpts+'</select></div>'+
+
+        '<div class="fgrp"><label>Farm Size</label>'+
+        '<input type="number" step="0.01" min="0" id="pfs'+pp.id+'" value="'+(d.farm_size||'')+'" placeholder="e.g. 2.5"></div>'+
+
+        '<div class="fgrp"><label>Area Unit</label>'+
+        '<select id="pau'+pp.id+'"><option value="">—</option>'+
+        '<option value="hectare"'+(d.area_unit==='hectare'?' selected':'')+'>Hectare</option>'+
+        '<option value="acre"'+(d.area_unit==='acre'?' selected':'')+'>Acre</option>'+
+        '</select></div>'+
+
+      '</div></div>'
+    );
+  }).join('');
+}
+
+function togglePhoneOwner(ppId) {
+  var sel   = document.getElementById('pown' + ppId);
+  var wrap  = document.getElementById('pwrap' + ppId);
+  if (wrap) wrap.style.display = (sel && sel.value === 'no') ? '' : 'none';
+}
+
+// Attach live delegation once on ppList
+(function attachPhoneToggle() {
+  var list = document.getElementById('ppList');
+  if (!list) return;
+  list.addEventListener('change', function(e) {
+    var m = e.target && e.target.id && e.target.id.match(/^pown(\d+)$/);
+    if (m) togglePhoneOwner(m[1]);
+  });
+})();
+
+function collectPPs() {
+  return participants.map(function(pp) {
+    return {
+      name:           (document.getElementById('pn'+pp.id)||{value:''}).value,
+      gender:         (document.getElementById('pgen'+pp.id)||{value:''}).value,
+      ag_group:       (document.getElementById('pa'+pp.id)||{value:''}).value,
+      participantsType:(document.getElementById('pt'+pp.id)||{value:''}).value,
+      Organization:   (document.getElementById('po'+pp.id)||{value:''}).value,
+      education:      (document.getElementById('pedu'+pp.id)||{value:''}).value,
+      phone:          (document.getElementById('pph'+pp.id)||{value:''}).value,
+      own_phone:      (document.getElementById('pown'+pp.id)||{value:''}).value,
+      phone_owner:    (document.getElementById('pphown'+pp.id)||{value:''}).value,
+      farm_size:      (document.getElementById('pfs'+pp.id)||{value:''}).value,
+      area_unit:      (document.getElementById('pau'+pp.id)||{value:''}).value
+    };
+  });
+}
+
+// ── CSV IMPORT ────────────────────────────────────────────────────
+// Robust CSV parser — handles quoted fields, commas inside quotes, CRLF & LF
+function parseCSV(text) {
+  var rows = [];
+  // Normalise line endings
+  text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  // Strip BOM if present
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var i = 0, len = text.length;
+  while (i < len) {
+    var row = [];
+    while (i < len && text[i] !== '\n') {
+      var field = '';
+      if (text[i] === '"') {
+        i++; // skip opening quote
+        while (i < len) {
+          if (text[i] === '"' && text[i+1] === '"') { field += '"'; i += 2; }
+          else if (text[i] === '"') { i++; break; }
+          else { field += text[i++]; }
+        }
+        // skip to next comma or newline
+        while (i < len && text[i] !== ',' && text[i] !== '\n') i++;
+      } else {
+        while (i < len && text[i] !== ',' && text[i] !== '\n') field += text[i++];
+      }
+      row.push(field.trim());
+      if (i < len && text[i] === ',') i++;
+    }
+    if (i < len && text[i] === '\n') i++;
+    if (row.some(function(c){ return c !== ''; })) rows.push(row);
+  }
+  return rows;
+}
+
+function importCSV(e) {
+  var f = e.target.files[0]; if (!f) return;
+  document.getElementById('csvFile').value = '';
+  log('Reading file: ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)', 'info');
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var rows = parseCSV(ev.target.result);
+      if (rows.length < 1) { log('File appears empty', 'err'); return; }
+
+      // ── SMART HEADER DETECTION ─────────────────────────────────────────────
+      // Scan every row to find the one whose first cell is "name" (or similar).
+      // This skips title rows, instruction rows, and hint rows that the Excel
+      // template adds above the real column headers.
+      var KNOWN_HEADERS = ['name','full_name','fullname','participant_name',
+                           'participantname','nom','nombre'];
+      var headerIdx = -1;
+      for (var i = 0; i < rows.length; i++) {
+        // Clean: lowercase, strip ★ * # spaces and non-ascii
+        var firstCell = (rows[i][0] || '').toLowerCase()
+          .replace(/[★*#]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').replace(/^_+|_+$/g,'').trim();
+        if (KNOWN_HEADERS.indexOf(firstCell) !== -1) {
+          headerIdx = i; break;
+        }
+        // Also scan all cells in this row — header may not be in col 0
+        var rowCells = rows[i].map(function(c) {
+          return (c||'').toLowerCase().replace(/[★*#]/g,'').replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').replace(/^_+|_+$/g,'');
+        });
+        var nameInRow = rowCells.indexOf('name') !== -1;
+        var knownCount = rowCells.filter(function(c){ return KNOWN_HEADERS.indexOf(c) !== -1; }).length;
+        if (nameInRow && knownCount >= 2) { headerIdx = i; break; }
+      }
+
+      if (headerIdx === -1) {
+        log('Could not find a header row with "name" as the first column. ' +
+            'Make sure the template column headers are present in your CSV.', 'err');
+        log('First row seen: ' + (rows[0]||[]).slice(0,4).join(' | '), 'warn');
+        return;
+      }
+
+      // Clean header names: strip ★ * spaces → snake_case
+      var hdrs = rows[headerIdx].map(function(h) {
+        return (h || '').toLowerCase()
+          .replace(/[★*#]/g,'').trim()
+          .replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'').replace(/^_+|_+$/g,'');
+      });
+      log('Headers detected at row ' + (headerIdx+1) + ': ' + hdrs.filter(Boolean).join(', '), 'info');
+
+      // Skip the hint/example row immediately after headers if it looks like
+      // a description (e.g. "male | female", "Free text", "15-24 | 25-39"...)
+      var dataStartIdx = headerIdx + 1;
+      if (dataStartIdx < rows.length) {
+        var firstDataCell = (rows[dataStartIdx][0] || '').toLowerCase();
+        var looksLikeHint = (firstDataCell.indexOf('full') !== -1 ||
+                             firstDataCell.indexOf('participant') !== -1 ||
+                             firstDataCell.indexOf('free text') !== -1 ||
+                             firstDataCell.indexOf('enter') !== -1 ||
+                             firstDataCell === '');
+        if (looksLikeHint) {
+          dataStartIdx++;
+          log('Skipped hint/example row below headers', 'info');
+        }
+      }
+
+      // ── IMPORT DATA ROWS ───────────────────────────────────────────────────
+      var cnt = 0, skipped = 0;
+      for (var j = dataStartIdx; j < rows.length; j++) {
+        var vals = rows[j];
+        // Skip completely empty rows
+        if (!vals || vals.every(function(v){ return !v || !v.trim(); })) continue;
+
+        var obj = {};
+        hdrs.forEach(function(h, idx) {
+          if (h) obj[h] = (vals[idx] || '').trim();
+        });
+
+        // Accept any reasonable "name" column
+        var nm = obj['name'] || obj['name_'] || obj['full_name'] || obj['fullname'] ||
+                 obj['participant_name'] || obj['participantname'] || obj['nom'] || obj['nombre'] || '';
+        nm = nm.trim();
+        if (!nm) { skipped++; continue; }
+
+        addPP({
+          name:             nm,
+          gender:           (obj['gender']||obj.gender||'').trim().toLowerCase(),
+          age_group:        normalizeAgeGroup((obj['age_group']||obj['age_group_']||obj['agegroup']||obj['ag_group']||obj['age']||'').trim()),
+          organization:     (obj['organization']||obj['organisation']||obj['org']||'').trim(),
+          position:         (obj['position']||obj['title']||obj['role']||'').trim(),
+          phone:            (obj['phone']||obj['phone_number']||obj['phonenumber']||obj['mobile']||obj['phonenr']||'').trim(),
+          education:        (obj['education']||obj['edu']||'').trim(),
+          own_phone:        (obj['own_phone']||obj['ownphone']||obj['phone_belongs_to_participant']||'').trim().toLowerCase(),
+          phone_owner:      (obj['phone_owner']||obj['phoneowner']||obj['who_owns_phone']||'').trim().toLowerCase(),
+          participant_type: (obj['participant_type']||obj['participant_type_']||obj['participanttype']||obj['participantsType']||obj['participantstype']||obj['type']||'').trim(),
+          farm_size:        (obj['farm_size']||obj['farmsize']||obj['farm_area']||obj['land_size']||'').trim(),
+          area_unit:        normalizeAreaUnit((obj['area_unit']||obj['areaunit']||obj['unit']||obj['farm_unit']||'').trim())
+        });
+        cnt++;
+      }
+
+      if (cnt === 0) {
+        log('No participants found. Check that the "name" column has data below the headers.', 'err');
+      } else {
+        log('Imported ' + cnt + ' participant(s) successfully from ' + f.name +
+            (skipped ? ' (' + skipped + ' blank rows skipped)' : ''), 'ok');
+      }
+    } catch(err) {
+      log('CSV parse error: ' + err.message, 'err');
+    }
+  };
+  r.onerror = function() { log('Failed to read file', 'err'); };
+  r.readAsText(f, 'UTF-8');
+}
+
+var dz = document.getElementById('DZ');
+dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',function(){dz.classList.remove('over');});
+dz.addEventListener('drop',function(e){
+  e.preventDefault(); dz.classList.remove('over');
+  var f = e.dataTransfer.files[0];
+  if (f) { document.getElementById('csvFile').value=''; importCSV({target:{files:[f]}}); }
+});
+
+// ── XML ───────────────────────────────────────────────────────────
+function mkUUID() {
+  return 'uuid:xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){
+    var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);
+  });
+}
+
+function generateXML(formhubUUID) {
+  var pp = collectPPs();
+  var fhUUID = formhubUUID || window._odkFormUUID || 'unknown';
+  var iid = mkUUID();
+  var now = new Date().toISOString().replace('Z','+00:00');
+  var today = new Date().toISOString().split('T')[0];
+  var lat=gv('gps_lat'),lng=gv('gps_lng'),alt=gv('gps_alt')||'0',acc=gv('gps_acc')||'0';
+  var gps = (lat&&lng) ? lat+' '+lng+' '+alt+' '+acc : '';
+  var ppX = pp.map(function(p){
+    return '\n  <repeatPP>'+
+      '\n    <Name>'+esc(p.name)+'</Name>'+
+      '\n    <gender>'+esc(p.gender)+'</gender>'+
+      '\n    <ag_group>'+esc(p.ag_group)+'</ag_group>'+
+      '\n    <Organization>'+esc(p.Organization)+'</Organization>'+
+      '\n    <education>'+esc(p.education)+'</education>'+
+      '\n    <phoneNr>'+esc(p.phone)+'</phoneNr>'+
+      '\n    <own_phone>'+(p.own_phone||'yes')+'</own_phone>'+
+      '\n    <phone_owner>'+(p.own_phone==='no'?esc(p.phone_owner):'')+'</phone_owner>'+
+      '\n    <participantsType>'+esc(p.participantsType)+'</participantsType>'+
+      '\n    <farm_size>'+esc(p.farm_size)+'</farm_size>'+
+      '\n    <area_unit>'+esc(p.area_unit)+'</area_unit>'+
+      '\n    <country>Nigeria</country>'+
+      '\n  </repeatPP>';
+  }).join('');
+
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+
+'<Scaling_Piloting_Event_Participants_tool id="Scaling_Piloting_Event_Participants_tool" version="1">\n'+
+'  <formhub><uuid>'+fhUUID+'</uuid></formhub>\n'+
+'  <meta><instanceID>'+iid+'</instanceID></meta>\n'+
+'  <start>'+now+'</start>\n  <end>'+now+'</end>\n  <today>'+today+'</today>\n'+
+'  <pilotingorscaling_dataSCRIBEcode_f000daed006641d08e272ba334d94efc_ENDDS>'+esc(gv('pilotingorscaling'))+'</pilotingorscaling_dataSCRIBEcode_f000daed006641d08e272ba334d94efc_ENDDS>\n'+
+'  <country_dataSCRIBEcode_c0c216cb50d3487881fe40767b1c59c0_ENDDS>Nigeria</country_dataSCRIBEcode_c0c216cb50d3487881fe40767b1c59c0_ENDDS>\n'+
+'  <respondent_dataSCRIBEcode_595a698943c843e3a17675be18c2a23b_ENDDS>\n'+
+'    <firstNameEN_dataSCRIBEcode_268d2dc1c7bc40a683826bc5b3a69774_ENDDS>'+esc(gv('firstNameEN'))+'</firstNameEN_dataSCRIBEcode_268d2dc1c7bc40a683826bc5b3a69774_ENDDS>\n'+
+'    <surNameEN_dataSCRIBEcode_05fdca33ebea4130aa49ba581adfc91d_ENDDS>'+esc(gv('surNameEN'))+'</surNameEN_dataSCRIBEcode_05fdca33ebea4130aa49ba581adfc91d_ENDDS>\n'+
+'    <genderRE>'+esc(gv('genderRE'))+'</genderRE>\n'+
+'    <phone_ni>'+esc(gv('organizerPhone'))+'</phone_ni>\n'+
+'    <phoneNr>'+esc(gv('organizerPhone'))+'</phoneNr>\n'+
+'    <phone_number>'+esc(gv('organizerPhone'))+'</phone_number>\n'+
+'    <phone>'+esc(gv('organizerPhone'))+'</phone>\n'+
+'  </respondent_dataSCRIBEcode_595a698943c843e3a17675be18c2a23b_ENDDS>\n'+
+'  <UseCase_dataSCRIBEcode_72fa5b0d904f4cd19894ba1b9045f0f8_ENDDS>'+esc(gv('UseCase'))+'</UseCase_dataSCRIBEcode_72fa5b0d904f4cd19894ba1b9045f0f8_ENDDS>\n'+
+'  <trainingDetails_dataSCRIBEcode_0f14becb160e42b5ad993ef3aabf948e_ENDDS>\n'+
+'    <event_dataSCRIBEcode_6ea708418c17441db0ceb2d3b1c213f9_ENDDS>'+esc(gv('event'))+'</event_dataSCRIBEcode_6ea708418c17441db0ceb2d3b1c213f9_ENDDS>\n'+
+'    <event_other_dataSCRIBEcode_828f5071488f482ea65db47b808e0534_ENDDS>'+esc(gv('event_other'))+'</event_other_dataSCRIBEcode_828f5071488f482ea65db47b808e0534_ENDDS>\n'+
+'    <partner_details_dataSCRIBEcode_b4cd9dad09d6476abd024a4573ff5950_ENDDS>\n'+
+'      <partner_dataSCRIBEcode_219b7ace0f7c4d56a182a18630e546de_ENDDS>'+esc(gv('partner'))+'</partner_dataSCRIBEcode_219b7ace0f7c4d56a182a18630e546de_ENDDS>\n'+
+'      <partner_other_dataSCRIBEcode_41c465346a314bbaadc309287ee09176_ENDDS>'+esc(gv('partner_other'))+'</partner_other_dataSCRIBEcode_41c465346a314bbaadc309287ee09176_ENDDS>\n'+
+'    </partner_details_dataSCRIBEcode_b4cd9dad09d6476abd024a4573ff5950_ENDDS>\n'+
+'    <location_dataSCRIBEcode_e783f99156e04ac5948debd7b45e938f_ENDDS>\n'+
+'      <admin_1_dataSCRIBEcode_ca4601549b454e1aa73a33111fbb4c7b_ENDDS>'+esc(gv('admin_1'))+'</admin_1_dataSCRIBEcode_ca4601549b454e1aa73a33111fbb4c7b_ENDDS>\n'+
+'      <admin_2_dataSCRIBEcode_3ecff3f2f97e43b8ad1be5d4676397a7_ENDDS>'+esc(gv('admin_2'))+'</admin_2_dataSCRIBEcode_3ecff3f2f97e43b8ad1be5d4676397a7_ENDDS>\n'+
+'      <city_dataSCRIBEcode_aab7fb3c74054eed93c6eed8ddef0a4f_ENDDS>'+esc(gv('city'))+'</city_dataSCRIBEcode_aab7fb3c74054eed93c6eed8ddef0a4f_ENDDS>\n'+
+'      <venue_dataSCRIBEcode_86647fd380d94de6a52fa3e411b7aaf8_ENDDS>'+esc(gv('venue'))+'</venue_dataSCRIBEcode_86647fd380d94de6a52fa3e411b7aaf8_ENDDS>\n'+
+'      <gpsmanuallyordigitally_dataSCRIBEcode_84ebcd90e6924e128811dd9516ab0338_ENDDS>'+gv('gpsMethod')+'</gpsmanuallyordigitally_dataSCRIBEcode_84ebcd90e6924e128811dd9516ab0338_ENDDS>\n'+
+'      <geopoint_dataSCRIBEcode_e54ebb6a9dd64570bc7fa49f2a6db94f_ENDDS>'+gps+'</geopoint_dataSCRIBEcode_e54ebb6a9dd64570bc7fa49f2a6db94f_ENDDS>\n'+
+'      <manualgps_dataSCRIBEcode_e0b131350acd4a0495b78517e559179f_ENDDS>'+gps+'</manualgps_dataSCRIBEcode_e0b131350acd4a0495b78517e559179f_ENDDS>\n'+
+'    </location_dataSCRIBEcode_e783f99156e04ac5948debd7b45e938f_ENDDS>\n'+
+'    <startdate_dataSCRIBEcode_4b5f41b3981d4b4e9358b927f339ce70_ENDDS>'+esc(gv('startdate'))+'</startdate_dataSCRIBEcode_4b5f41b3981d4b4e9358b927f339ce70_ENDDS>\n'+
+'    <title_dataSCRIBEcode_b260f48e2c214d0a8fb773ed791cec12_ENDDS>'+esc(gv('title'))+'</title_dataSCRIBEcode_b260f48e2c214d0a8fb773ed791cec12_ENDDS>\n'+
+'    <trainingThemes_dataSCRIBEcode_f8f70673402a4a0f9a8e7287ab06f267_ENDDS>'+esc(gv('trainingThemes'))+'</trainingThemes_dataSCRIBEcode_f8f70673402a4a0f9a8e7287ab06f267_ENDDS>\n'+
+'    <format_dataSCRIBEcode_bf9899d92e2e4413bb9d0965bd1fd32c_ENDDS>'+esc(gv('format'))+'</format_dataSCRIBEcode_bf9899d92e2e4413bb9d0965bd1fd32c_ENDDS>\n'+
+'  </trainingDetails_dataSCRIBEcode_0f14becb160e42b5ad993ef3aabf948e_ENDDS>\n'+
+'  <crop_dataSCRIBEcode_93f66ad199cc48548d125f6d136267ef_ENDDS>'+esc(gv('crop'))+'</crop_dataSCRIBEcode_93f66ad199cc48548d125f6d136267ef_ENDDS>\n'+
+'  <nrParticipants>'+esc(gv('nrParticipants'))+'</nrParticipants>\n'+
+'  <image_dataSCRIBEcode_698966b23c7d459aab96b0b6bba21767_ENDDS>'+(photoFileName||'')+'</image_dataSCRIBEcode_698966b23c7d459aab96b0b6bba21767_ENDDS>\n'+
+'  <medianoteandcontents_1_dataSCRIBEcode_913a52d82e034c97a4e62d97f09efc59_ENDDS>'+(callerFileName||'')+'</medianoteandcontents_1_dataSCRIBEcode_913a52d82e034c97a4e62d97f09efc59_ENDDS>\n'+
+'  <medianoteandcontents_2_dataSCRIBEcode_f506282a92a5413bad15b9d22e93ffee_ENDDS>'+(transcriptFileName||'')+'</medianoteandcontents_2_dataSCRIBEcode_f506282a92a5413bad15b9d22e93ffee_ENDDS>\n'+
+'  <remarks>'+esc(gv('remarks'))+'</remarks>\n'+
+  ppX+'\n'+
+'</Scaling_Piloting_Event_Participants_tool>';
+}
+
+function refreshXML() { document.getElementById('xmlPre').textContent = generateXML(window._odkFormUUID); }
+function copyXML() { navigator.clipboard.writeText(generateXML(window._odkFormUUID)).then(function(){log('XML copied','ok');}); }
+
+// ── VALIDATION ────────────────────────────────────────────────────
+function validate() {
+  var req=[
+    {id:'pilotingorscaling',label:'Piloting or Scaling'},
+    {id:'UseCase',label:'Use Case'},{id:'event',label:'Event Type'},
+    {id:'firstNameEN',label:'First Name'},{id:'surNameEN',label:'Surname'},
+    {id:'genderRE',label:'Organizer Gender'},{id:'title',label:'Event Title'},
+    {id:'startdate',label:'Start Date'},{id:'partner',label:'SF Partner'},
+    {id:'admin_1',label:'State'},{id:'admin_2',label:'LGA'},
+    {id:'city',label:'City/Town'},{id:'venue',label:'Venue'},
+    {id:'nrParticipants',label:'Total Participants'}
+  ];
+  return req.filter(function(f){return !gv(f.id);});
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────
+function showOK(t,m,c){var el=document.getElementById('resOK');el.className='res ok';el.innerHTML='<div style="font-size:40px;margin-bottom:9px">✅</div><h3>'+t+'</h3><p>'+m+'</p>'+(c?'<div class="res-code">'+c+'</div>':'');}
+function showERR(t,m,c){var el=document.getElementById('resERR');el.className='res err';el.innerHTML='<div style="font-size:40px;margin-bottom:9px">⚠️</div><h3>'+t+'</h3><p>'+m+'</p>'+(c?'<div class="res-code">'+c+'</div>':'');}
+
+
+// ── AUTO-FETCH FORM UUID ON PAGE LOAD ────────────────────────────
+window._odkFormUUID = 'ad5ca8f96e3d42e990f2cca43ba9adde'; // confirmed ONA form UUID
+window.addEventListener('DOMContentLoaded', function() {
+  fetch('http://localhost:5050/uuid')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.uuid) {
+        window._odkFormUUID = d.uuid;
+        log('Proxy connected. Form UUID: '+d.uuid, 'ok');
+      }
+    })
+    .catch(function(){ /* proxy not running, that's ok */ });
+});
+
+
+// ── XFORM PHONE FIELD DETECTOR ─────────────────────────────────────
+// Fetches the actual XForm XML from ONA (works from user's IP, not proxies)
+// and finds the exact field name ONA uses for the organizer phone number.
+async function fetchXFormPhoneField() {
+  var btn = document.getElementById('diagBtn');
+  btn.textContent = '⏳ Detecting...';
+  btn.disabled = true;
+  var cred = btoa(ODK.user + ':' + ODK.pass);
+  // ONA serves the XForm list at /{username}/formList
+  var formListUrl = 'https://odk.ona.io/iita_nrm/formList';
+  try {
+    var r1 = await fetch(formListUrl, {
+      headers: { 'Authorization': 'Basic ' + cred, 'X-OpenRosa-Version': '1.0' }
+    });
+    if (!r1.ok) throw new Error('formList HTTP ' + r1.status);
+    var xml1 = await r1.text();
+    // Parse the formList to get the XForm download URL
+    var parser = new DOMParser();
+    var doc1 = parser.parseFromString(xml1, 'text/xml');
+    var xforms = doc1.querySelectorAll('xform');
+    var formUrl = null;
+    xforms.forEach(function(xf) {
+      var id = xf.querySelector('formID');
+      if (id && id.textContent.indexOf('Scaling_Piloting') !== -1) {
+        var dl = xf.querySelector('downloadUrl');
+        if (dl) formUrl = dl.textContent.trim();
+      }
+    });
+    if (!formUrl) {
+      // Try first form if only one
+      var dl = doc1.querySelector('downloadUrl');
+      if (dl) formUrl = dl.textContent.trim();
+    }
+    if (!formUrl) throw new Error('Form download URL not found in formList');
+    log('XForm URL: ' + formUrl, 'info');
+
+    // Download the actual XForm
+    var r2 = await fetch(formUrl, {
+      headers: { 'Authorization': 'Basic ' + cred }
+    });
+    if (!r2.ok) throw new Error('XForm download HTTP ' + r2.status);
+    var xformXML = await r2.text();
+
+    // Search for phone-related field names in the XForm
+    var phoneMatches = xformXML.match(/[\w_]*[Pp]hone[\w_]*/g) || [];
+    var unique = [...new Set(phoneMatches)];
+    log('Phone-related fields in XForm: ' + unique.join(', '), 'ok');
+
+    // Also store in window so we can patch generateXML
+    window._xformPhoneFields = unique;
+
+    // Show result to user
+    showOK('Phone Fields Found ✅',
+      'ONA XForm phone-related fields: ' + unique.join(', '),
+      'Share these field names with Claude to get the permanent fix applied.'
+    );
+  } catch(err) {
+    log('XForm detect failed: ' + err.message, 'err');
+    showERR('Detection Failed',
+      'Could not fetch XForm from ONA. Share this error: ' + err.message,
+      'Try opening the form from your local file (not claude.ai) and clicking Detect again.'
+    );
+  } finally {
+    btn.textContent = '🔍 Detect Phone Field';
+    btn.disabled = false;
+  }
+}
+
+// ── ODK SUBMISSION ENGINE ─────────────────────────────────────────
+// Strategy (tried in order):
+//  1. Direct fetch to odk.ona.io  — works when file is opened locally
+//  2. Local proxy on :5050        — works with odk_proxy.py running
+//  3. Smart fallback              — download XML + auto-run Python script
+
+function buildFormData(xml) {
+  var fd = new FormData();
+  fd.append('xml_submission_file', new Blob([xml], {type:'text/xml'}), 'submission.xml');
+  if (photoData) {
+    var b64 = photoData.split(',')[1];
+    var bytes = Uint8Array.from(atob(b64), function(c){return c.charCodeAt(0);});
+    fd.append('image_dataSCRIBEcode_698966b23c7d459aab96b0b6bba21767_ENDDS',
+              new Blob([bytes], {type: photoMime}), photoFileName);
+    log('Attaching photo: '+photoFileName, 'info');
+  }
+  if (callerFileData) {
+    var b64c = callerFileData.split(',')[1];
+    var byteC = Uint8Array.from(atob(b64c), function(c){return c.charCodeAt(0);});
+    fd.append('medianoteandcontents_1_dataSCRIBEcode_913a52d82e034c97a4e62d97f09efc59_ENDDS',
+              new Blob([byteC]), callerFileName);
+    log('Attaching caller log: '+callerFileName, 'info');
+  }
+  if (transcriptFileData) {
+    var b64t = transcriptFileData.split(',')[1];
+    var byteT = Uint8Array.from(atob(b64t), function(c){return c.charCodeAt(0);});
+    fd.append('medianoteandcontents_2_dataSCRIBEcode_f506282a92a5413bad15b9d22e93ffee_ENDDS',
+              new Blob([byteT]), transcriptFileName);
+    log('Attaching transcript: '+transcriptFileName, 'info');
+  }
+  return fd;
+}
+
+async function tryPost(url, fd) {
+  var cred = btoa(ODK.user + ':' + ODK.pass);
+  // 5-minute timeout to handle large photo uploads
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, 5 * 60 * 1000);
+  try {
+    var resp = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Basic ' + cred,
+        'X-OpenRosa-Version': '1.0'
+        // Do NOT set Content-Type — browser sets it with correct boundary automatically
+      },
+      body: fd,
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    return resp;
+  } catch(e) {
+    clearTimeout(timer);
+    if (e.name === 'AbortError') {
+      log('Upload timed out after 5 minutes — check internet or reduce photo size', 'err');
+    }
+    throw e;
+  }
+}
+
+async function submitForm() {
+  var btn = document.getElementById('subBtn');
+  var dry = document.getElementById('dryRun').checked;
+  var doV = document.getElementById('doValidate').checked;
+  document.getElementById('resOK').className='res';
+  document.getElementById('resERR').className='res';
+
+  if (doV) {
+    var miss = validate();
+    if (miss.length) {
+      showERR('Validation Failed','Please fill: '+miss.map(function(m){return m.label;}).join(', '),'');
+      log('Missing: '+miss.length+' field(s)','err');
+      return;
+    }
+  }
+
+  var xml = generateXML();
+  log('XML: '+xml.length+' bytes','info');
+
+  if (dry) {
+    log('Dry run — not submitted','warn');
+    showOK('Dry Run OK','XML generated but not submitted. Uncheck Dry Run to submit.',xml.substring(0,180)+'...');
+    return;
+  }
+
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> Submitting...';
+
+  var submitUrl = ODK.server + '/submission';
+
+  // ── ATTEMPT 1: Local proxy (odk_proxy.py on your PC) ──────────
+  log('Attempting submission via local proxy...','info');
+  try {
+    var fd1 = buildFormData(xml);
+    var resp1 = await tryPost('http://localhost:5050/submission', fd1);
+    log('HTTP '+resp1.status, resp1.ok?'ok':'err');
+    if (resp1.ok) {
+      var t1 = await resp1.text();
+      showOK('Submitted! ✅','Form accepted by odk.ona.io','HTTP '+resp1.status+'\n'+t1.substring(0,300));
+      log('Success via local proxy','ok');
+      btn.disabled=false; btn.innerHTML='🚀 Submit to ODK Server';
+      return;
+    }
+    log('Local proxy HTTP '+resp1.status+' — trying direct','warn');
+  } catch(e1) {
+    log('Local proxy not running — trying direct submit','warn');
+  }
+
+  // ── ATTEMPT 2: Direct to ODK (works from local file:// or GitHub Pages) ──
+  log('Attempting direct submission to ODK...','info');
+  try {
+    var fd2 = buildFormData(xml);
+    var resp2 = await tryPost(submitUrl, fd2);
+    log('HTTP '+resp2.status, resp2.ok?'ok':'err');
+    if (resp2.ok) {
+      var t2 = await resp2.text();
+      showOK('Submitted! ✅','Form accepted by odk.ona.io','HTTP '+resp2.status+'\n'+t2.substring(0,300));
+      log('Success via direct submit','ok');
+      btn.disabled=false; btn.innerHTML='🚀 Submit to ODK Server';
+      return;
+    }
+    log('Direct submit HTTP '+resp2.status,'warn');
+  } catch(e2) {
+    log('Direct submit blocked (CORS from hosted URL)','warn');
+  }
+
+
+
+  // ── FALLBACK: Download XML + one-click Python auto-submit ────────
+  var xmlBlob = new Blob([xml], {type:'text/xml'});
+  var xmlUrl  = URL.createObjectURL(xmlBlob);
+
+  // Build a self-contained Python script that submits the XML
+  var pyLines = [
+    '# ODK Auto-Submit — run this after downloading submission.xml',
+    '# Requires: pip install requests',
+    'import requests, sys',
+    '',
+    'SERVER = "' + ODK.server + '"',
+    'USER   = "' + ODK.user + '"',
+    'PASS   = "' + ODK.pass + '"',
+    '',
+    'xml_file = "submission.xml"  # must be in same folder as this script',
+    '',
+    'try:',
+    '    with open(xml_file, "rb") as f:',
+    '        files = {"xml_submission_file": ("submission.xml", f, "text/xml")}',
+    '        r = requests.post(',
+    '            SERVER + "/submission",',
+    '            auth=(USER, PASS),',
+    '            headers={"X-OpenRosa-Version": "1.0"},',
+    '            files=files',
+    '        )',
+    '    print("Status:", r.status_code)',
+    '    print(r.text[:400])',
+    '    if r.status_code in (200, 201):',
+    '        print("\\n✅  Submitted successfully!")',
+    '    else:',
+    '        print("\\n❌  Server rejected. Check credentials/form ID.")',
+    'except FileNotFoundError:',
+    '    print("❌  submission.xml not found. Download it first.")',
+    'except Exception as e:',
+    '    print("❌  Error:", e)',
+    'input("\\nPress Enter to close...")'
+  ].join('\n');
+
+  var pyBlob = new Blob([pyLines], {type:'text/plain'});
+  var pyUrl  = URL.createObjectURL(pyBlob);
+
+  var fallbackHTML =
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+      '<a href="'+xmlUrl+'" download="submission.xml" style="display:inline-block;padding:8px 16px;background:#00e5a0;color:#000;border-radius:6px;font-weight:700;text-decoration:none;">⬇ 1. Download submission.xml</a>' +
+      '<a href="'+pyUrl+'" download="odk_submit.py" style="display:inline-block;padding:8px 16px;background:#4a9eff;color:#fff;border-radius:6px;font-weight:700;text-decoration:none;">⬇ 2. Download odk_submit.py</a>' +
+    '</div>' +
+    '<div style="color:#aaa;font-size:12px;margin-top:6px;">Save both files in the same folder → double-click <b>odk_submit.py</b> → done.</div>';
+
+  showERR(
+    'Use 2-File Auto-Submit',
+    'Download both files below, put them in the same folder, then double-click the Python script.',
+    fallbackHTML
+  );
+  log('Auto-submit fallback shown','warn');
+  btn.disabled=false; btn.innerHTML='🚀 Submit to ODK Server';
+}
+
+
+// ── PHOTOS & MEDIA ────────────────────────────────────────────
+var photoData = null;   // base64 string
+var photoMime = '';
+var photoFileName = '';
+var callerFileData = null;
+var callerFileName = '';
+var transcriptFileData = null;
+var transcriptFileName = '';
+
+function loadPhoto(evt) {
+  var f = evt.target.files[0]; if (!f) return;
+  photoFileName = f.name; photoMime = 'image/jpeg';
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      // ── Compress to max 1024px wide, quality 0.75 (JPEG) ──────
+      var MAX_PX = 1024, QUALITY = 0.75;
+      var w = img.width, h = img.height;
+      if (w > MAX_PX) { h = Math.round(h * MAX_PX / w); w = MAX_PX; }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      photoData = canvas.toDataURL('image/jpeg', QUALITY);
+      // Update filename to .jpg since we always output JPEG
+      if (!photoFileName.toLowerCase().endsWith('.jpg') && !photoFileName.toLowerCase().endsWith('.jpeg')) {
+        photoFileName = photoFileName.replace(/\.[^.]+$/, '') + '.jpg';
+      }
+      var origKB  = Math.round(f.size / 1024);
+      var compKB  = Math.round(photoData.length * 0.75 / 1024); // approx
+      document.getElementById('photoImg').src = photoData;
+      document.getElementById('photoName').textContent =
+        photoFileName + ' — ' + origKB + ' KB → ~' + compKB + ' KB (compressed)';
+      document.getElementById('photoPreview').style.display = 'block';
+      document.getElementById('photoPlaceholder').style.display = 'none';
+      log('Photo compressed: ' + origKB + ' KB → ~' + compKB + ' KB  (' + w + 'x' + h + 'px)', 'ok');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(f);
+}
+
+function clearPhoto(e) {
+  e.stopPropagation();
+  photoData = null; photoFileName = ''; photoMime = '';
+  document.getElementById('photoFile').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoPlaceholder').style.display = 'block';
+  log('Photo removed', 'warn');
+}
+
+function loadMedia(type, evt) {
+  var f = evt.target.files[0]; if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    if (type === 'caller') {
+      callerFileData = e.target.result;
+      callerFileName = f.name;
+      document.getElementById('callerName').textContent = f.name + ' (' + (f.size/1024).toFixed(0) + ' KB)';
+      document.getElementById('callerName').style.color = 'var(--ok)';
+      log('Caller log loaded: ' + f.name, 'ok');
+    } else {
+      transcriptFileData = e.target.result;
+      transcriptFileName = f.name;
+      document.getElementById('transcriptName').textContent = f.name + ' (' + (f.size/1024).toFixed(0) + ' KB)';
+      document.getElementById('transcriptName').style.color = 'var(--ok)';
+      log('Transcript loaded: ' + f.name, 'ok');
+    }
+  };
+  reader.readAsDataURL(f);
+}
+
+// drag-drop for photo
+var pd = document.getElementById('photoDrop');
+pd.addEventListener('dragover', function(e){e.preventDefault(); pd.style.borderColor='var(--acc)';});
+pd.addEventListener('dragleave', function(){pd.style.borderColor='';});
+pd.addEventListener('drop', function(e){
+  e.preventDefault(); pd.style.borderColor='';
+  var f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadPhoto({target:{files:[f]}});
+  else log('Please drop an image file','err');
+});
+
+// ── MEDIA DROP ZONES ─────────────────────────────────────────────
+function wireDrop(zoneId, fileId, accept) {
+  var zone = document.getElementById(zoneId);
+  if (!zone) return;
+  zone.addEventListener('dragover', function(e){e.preventDefault(); zone.style.borderColor='var(--acc)'; zone.style.background='rgba(0,229,160,.06)';});
+  zone.addEventListener('dragleave', function(){zone.style.borderColor=''; zone.style.background='';});
+  zone.addEventListener('drop', function(e){
+    e.preventDefault(); zone.style.borderColor=''; zone.style.background='';
+    var f = e.dataTransfer.files[0];
+    if (!f) return;
+    loadMedia(zoneId==='callerDrop'?'caller':'transcript', {target:{files:[f]}});
+  });
+}
+wireDrop('callerDrop', 'callerFile');
+wireDrop('transcriptDrop', 'transcriptFile');
+
+// ── RESET ─────────────────────────────────────────────────────────
+function resetAll() {
+  if (!confirm('Reset all form data?')) return;
+  participants=[]; ppCtr=0; renderPPs();
+  document.querySelectorAll('input:not([type=checkbox])').forEach(function(el){el.value='';});
+  document.querySelectorAll('select').forEach(function(el){
+    if(el.multiple) Array.from(el.options).forEach(function(o){o.selected=false;});
+    else el.selectedIndex=0;
+  });
+  document.getElementById('ewrap').style.display='none';
+  // Clear custom multi-selects
+  ['crop','trainingThemes','format'].forEach(function(id) {
+    var h = document.getElementById('ms-hidden-'+id);
+    if (h) h.value = '';
+    var cont = document.getElementById('ms-'+id);
+    if (cont) {
+      cont.querySelectorAll('.ms-opt').forEach(function(o){ o.classList.remove('sel'); var cb=o.querySelector('input'); if(cb) cb.checked=false; });
+      var pills = cont.querySelector('.ms-pills'); if(pills) pills.innerHTML='';
+      var ph = cont.querySelector('.ms-placeholder'); if(ph) ph.style.display='';
+    }
+  });
+  photoData=null;photoFileName='';photoMime='';
+  callerFileData=null;callerFileName='';
+  transcriptFileData=null;transcriptFileName='';
+  try{document.getElementById('photoPreview').style.display='none';document.getElementById('photoPlaceholder').style.display='block';document.getElementById('callerName').textContent='No file selected';document.getElementById('transcriptName').textContent='No file selected';}catch(e){}
+  document.getElementById('pwrap').style.display='none';
+  document.getElementById('admin_2').innerHTML='<option value="">— Select State first —</option>';
+  goTo(0); log('Form reset','warn');
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────
+log('ODK AutoFill starting...','info');
+init();
+</script>
+</body>
+</html>
